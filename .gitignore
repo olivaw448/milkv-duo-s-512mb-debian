@@ -1,0 +1,6 @@
+image/
+vendor/
+tmp_*/
+*.img
+*.zip
+*.log
