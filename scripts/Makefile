@@ -61,15 +61,22 @@ $(BUILDDIR)/linux-prepare-configure-stamp: $(BUILDDIR)/linux-prepare-patch-stamp
 	  echo "Vendor modules present:"; ls -1 /builder/vendor/modules/ko/*.ko 2>/dev/null || true; \
 	  sed -i 's/^EXTRAVERSION.*/EXTRAVERSION =/' Makefile; \
 	  def_lv=$$(git log -1 --format="%at" | xargs -I{} date -d @{} +-%Y%m%d-${KERNELREV}); \
-	  vendor_lv=$$(modinfo -F vermagic /builder/vendor/modules/ko/*.ko 2>/dev/null | head -n1 | awk '{print $$1}' | sed 's/^[^-]*//'); \
+	  vendor_lv=$$(modinfo -F vermagic /builder/vendor/modules/ko/cv181x_vi.ko 2>/dev/null | head -n1 | awk '{print $$1}' | sed 's/^[^-]*//'); \
+	  if [ -z "$$vendor_lv" ]; then \
+	    vendor_lv=$$(modinfo -F vermagic /builder/vendor/modules/ko/cvi_mipi_rx.ko 2>/dev/null | head -n1 | awk '{print $$1}' | sed 's/^[^-]*//'); \
+	  fi; \
+	  if [ -z "$$vendor_lv" ]; then \
+	    vendor_lv=$$(modinfo -F vermagic /builder/vendor/modules/ko/*.ko 2>/dev/null | head -n1 | awk '{print $$1}' | sed 's/^[^-]*//'); \
+	  fi; \
 	  [ -n "$$vendor_lv" ] || vendor_lv="-2023-05-22-gf7449f9d156b"; \
 	  lv=$${vendor_lv:-$$def_lv}; \
 	  echo "Using kernel LOCALVERSION $$lv"; \
 	  ./scripts/config --file .config --set-str LOCALVERSION "$$lv"; \
 	  ./scripts/config --file .config --disable LOCALVERSION_AUTO; \
+	  ./scripts/config --file .config --disable PREEMPT_NONE --disable PREEMPT_VOLUNTARY --enable PREEMPT; \
 	  : > $(BUILDDIR)/kernel/.scmversion; \
-	  echo "$$lv" > $(BUILDDIR)/kernel/.localversion-generated; \
 	  rm -f $(BUILDDIR)/kernel/.localversion; \
+	  echo "$$lv" > $(BUILDDIR)/kernel/.kernel-localversion; \
 	  kr_base=$$(make -s ARCH=riscv O=$(BUILDDIR)/kernel kernelversion); \
 	  kr_expect="$$kr_base$$lv"; \
 	  kr_actual=$$(make -s ARCH=riscv O=$(BUILDDIR)/kernel LOCALVERSION="$$lv" LOCALVERSION_AUTO=n kernelrelease); \
@@ -82,7 +89,7 @@ $(BUILDDIR)/linux-compile-stamp: $(BUILDDIR)/linux-prepare-configure-stamp
 	@rm -f /output/linux-image-*.deb /output/linux-headers-*.deb /output/linux-libc-dev*.deb
 	@sed -i 's/packagename=linux-image.*/packagename=linux-image-$(BOARD)/' $(BUILDDIR)/kernel/scripts/package/mkdebian
 	@sed -i 's/packagename=linux-image-$$version/packagename=linux-image-$(BOARD)-$$version/' $(BUILDDIR)/kernel/scripts/package/builddeb
-	@LV=$$(cat $(BUILDDIR)/kernel/.localversion-generated 2>/dev/null || echo ""); \
+	@LV=$$(cat $(BUILDDIR)/kernel/.kernel-localversion 2>/dev/null || echo ""); \
 	  echo "Building kernel with LOCALVERSION=$$LV"; \
 	  cd $(BUILDDIR)/kernel && KCFLAGS=-Wno-attribute-alias ARCH=riscv CROSS_COMPILE="/host-tools/gcc/riscv64-linux-musl-x86_64/bin/riscv64-unknown-linux-musl-" KDEB_SOURCENAME=linux-$(BOARD) LOCALVERSION="$$LV" LOCALVERSION_AUTO=n $(MAKE) -j$(NPROCS) O=$(BUILDDIR)/kernel/ bindeb-pkg
 	@cp $(BUILDDIR)/*.deb /output/

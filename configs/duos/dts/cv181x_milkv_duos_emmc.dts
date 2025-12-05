@@ -33,6 +33,7 @@
 
 &usb {
 	vbus-gpio = <&portb 6 0>;
+	dr_mode = "host";
 };
 
 &wifisd {
@@ -131,4 +132,3 @@
 #endif
 
 };
-

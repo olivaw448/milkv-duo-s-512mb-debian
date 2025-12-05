@@ -11,5 +11,6 @@ PACKAGES += " duo-pinmux wireless-regdb wpasupplicant cvi-pinmux-cv181x bluez ff
 
 IMAGE_ADDITIONS += "aic8800-firmware"
 IMAGE_ADDITIONS += "ethernet-leds"
-IMAGE_ADDITIONS += "usb-switch"
-IMAGE_ADDITIONS += "hciattach-service"
+# Use USB host mode (disable gadget services)
+#IMAGE_ADDITIONS += "usb-switch"
+#IMAGE_ADDITIONS += "hciattach-service"
