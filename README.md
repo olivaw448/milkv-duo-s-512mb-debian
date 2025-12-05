@@ -1,5 +1,9 @@
 # Debian image builder for Milk-V Duo S (SG2000, 512MB)
 
+> ⚠️ **Important Notice**
+> 
+> Hardware video encoding/decoding drivers **only work on RISC-V**. The vendor (Sophgo) has not provided ARM drivers, making it impossible to use hardware codecs on the ARM core. Keep this in mind when developing your applications. On RISC-V everything works as expected.
+
 This repository wraps the upstream **sophgo-sg200x-debian** builder to produce a minimal Debian image for the Duo S with:
 - password SSH enabled and a pre-created sudo user
 - WireGuard support in the kernel + tools
